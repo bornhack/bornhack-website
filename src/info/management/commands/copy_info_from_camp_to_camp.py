@@ -58,7 +58,7 @@ class Command(BaseCommand):
                         headline=info.headline,
                         defaults={
                             "anchor": info.anchor,
-                            "body": info.body,
+                            "body": f"*Note: this info section was copied from {fromcamp.title} and has not yet been checked for accuracy by the {info.category.team.name} team*\n\n"+info.body,
                             "weight": info.weight,
                         },
                     )
