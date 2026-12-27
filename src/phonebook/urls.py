@@ -10,9 +10,12 @@ from .views import ApiDectUpdateIPEI
 from .views import DectExportJsonView
 from .views import DectRegistrationCreateView
 from .views import DectRegistrationDeleteView
+from .views import DectRegistrationDetailView
 from .views import DectRegistrationListView
 from .views import DectRegistrationUpdateView
 from .views import PhonebookListView
+from .views import HandsetDeprovisionView
+from .views import AtaDeprovisionView 
 
 app_name = "phonebook"
 urlpatterns = [
@@ -50,6 +53,21 @@ urlpatterns = [
                                 "delete/",
                                 DectRegistrationDeleteView.as_view(),
                                 name="dectregistration_delete",
+                            ),
+                            path(
+                                "detail/",
+                                DectRegistrationDetailView.as_view(),
+                                name="dectregistration_detail",
+                            ),
+                            path(
+                                "deprovision/",
+                                HandsetDeprovisionView.as_view(),
+                                name="handset_deprovision",
+                            ),
+                            path(
+                                "deprovision/<int:ata>/<int:port>/",
+                                AtaDeprovisionView.as_view(),
+                                name="ata_deprovision",
                             ),
                         ],
                     ),

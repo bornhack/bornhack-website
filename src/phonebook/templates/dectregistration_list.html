@@ -25,6 +25,7 @@
             <th>Publish in Phonebook</th>
             <th>Activation Code</th>
             <th>IPEI</th>
+            <th>FAX</th>
             <th>Created</th>
             <th>Modified</th>
             <th>Actions</th>
@@ -39,9 +40,11 @@
               <td>{{ entry.publish_in_phonebook|yesno }}</td>
               <td>{{ entry.activation_code }}</td>
               <td><nobr>{{ entry.ipei.0|stringformat:"05d" }} {{ entry.ipei.1|stringformat:"07d" }}</nobr></td>
+              <td>{{ entry.fax_support|yesno }}</td>
               <td>{{ entry.created }}</td>
               <td>{{ entry.updated }}</td>
               <td>
+                <a href="{% url 'phonebook:dectregistration_detail' camp_slug=camp.slug dect_number=entry.number %}" class="btn btn-primary"><i class="fas fa-signal"></i> Details</a>
                 <a href="{% url 'phonebook:dectregistration_update' camp_slug=camp.slug dect_number=entry.number %}" class="btn btn-primary"><i class="fas fa-edit"></i> Update</a>
                 <a href="{% url 'phonebook:dectregistration_delete' camp_slug=camp.slug dect_number=entry.number %}" class="btn btn-danger"><i class="fas fa-times"></i> Delete</a>
               </td>

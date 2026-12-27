@@ -26,6 +26,23 @@ from .exceptions import PhonebookNumberError
 logger = logging.getLogger(f"bornhack.{__name__}")
 dectutil = DectUtils()
 
+class PocSettings(CampRelatedModel):
+    """This model contains the POC settings."""
+
+    class Meta:
+        """Meta."""
+
+        unique_together: ClassVar[list[tuple[str]]] = [("camp", "setting")]
+
+    camp = models.ForeignKey(
+        "camps.Camp",
+        related_name="poc_settings",
+        on_delete=models.PROTECT,
+    )
+
+    setting = models.CharField(help_text="Settings key.") 
+
+    value = models.CharField(help_text="Settings value.")
 
 class DectRegistration(
     ExportModelOperationsMixin("dect_registration"),
@@ -87,6 +104,11 @@ class DectRegistration(
         help_text="DECT phone IPEI (03562,0900847)",
     )
 
+    fax_support = models.BooleanField(
+        default=False,
+        help_text="Check to enable fax support (t.38) for this registration.",
+    )
+
     def save(self, *args, **kwargs) -> None:
         """This is just here so we get the validation in the admin as well."""
         # validate that the phonenumber and letters are valid and then save()
@@ -120,6 +142,10 @@ class DectRegistration(
                 raise PhonebookNumberError
             # we have letters but not a number, let's deduce the numbers
             self.number = dectutil.letters_to_number(self.letters)
+
+        # Dont allow for numbers starting with 00
+        if self.number.startswith("00"):
+            raise PhonebookNumberError
 
         # First of all, check that number is numeric
         try:

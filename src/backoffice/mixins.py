@@ -100,3 +100,15 @@ class OrgaOrTeamLeadOrEconomyTeamViewMixin(UserPassesTestMixin):
             if perm.startswith("camps.") and perm.endswith("_team_lead"):
                 return True
         raise PermissionDenied("No thanks")
+
+
+class OrgaOrPocTeamViewMixin(UserPassesTestMixin):
+    """A mixin for views that should be accessible only to orga and poc team members."""
+
+    def test_func(self) -> bool:
+        """This view requires camps.orga_team_member or camps.poc_team_member permission."""
+        if self.request.user.has_perm("camps.orga_team_member"):
+            return True
+        if self.request.user.has_perm("camps.poc_team_member"):
+            return True
+        raise PermissionDenied("No thanks")

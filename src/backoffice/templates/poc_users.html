@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+  Users | POC | BackOffice | {{ block.super }}
+{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">Users - POC - BackOffice</h3>
+    </div>
+    <div class="card-body">
+      <p class="lead">The following {{ object_list.count }} users are defined for {{ camp.title }}</p>
+      <p>
+        <a class="btn btn-secondary" href="{% url 'backoffice:poc_settings' camp_slug=camp.slug %}"><i class="fas fa-gear"></i> Settings</a>
+        <a class="btn btn-secondary" href="{% url 'backoffice:index' camp_slug=camp.slug %}"><i class="fas fa-undo"></i> Backoffice</a>
+      </p>
+      <table class="table datatable">
+          <thead>
+          <tr>
+            <th>Number</th>
+            <th>Letters</th>
+            <th>Description</th>
+            <th>Publish in Phonebook</th>
+            <th>Activation Code</th>
+            <th>IPEI</th>
+            <th>Created</th>
+            <th>Modified</th>
+            <th>Actions</th>
+          </tr>
+          </thead>
+          <tbody>
+          {% for entry in object_list %}
+            <tr>
+              <td>{{ entry.number }}</td>
+              <td>{{ entry.letters|default:"N/A" }}</td>
+              <td>{{ entry.description|default:"N/A" }}</td>
+              <td>{{ entry.publish_in_phonebook|yesno }}</td>
+              <td>{{ entry.activation_code }}</td>
+              <td><nobr>{{ entry.ipei.0|stringformat:"05d" }} {{ entry.ipei.1|stringformat:"07d" }}</nobr></td>
+              <td>{{ entry.created }}</td>
+              <td>{{ entry.updated }}</td>
+              <td>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+  {{ object.number }} network status | {{ block.super }}
+{% endblock %}
+
+
+{% block content %}
+  <div class="card mb-1">
+    <span class="h3 card-header">Network status for {{ object.number }}</span>
+    <div class="card-body">
+      <p>
+      <a href="{% url 'phonebook:dectregistration_list' camp_slug=camp.slug %}" class="btn btn-secondary"><i class="fas fa-list"></i> Back</a>
+      </p>
+      {% if not core_user %}
+        <h3>The voice network is not reachable, please try again later (during camp)</h3>
+      {% endif %}
+    </div>
+  </div>
+  {% if core_user %}
+    {% if core_user.handset %}
+      <div class="card mb-1">
+        <span class="h3 card-header">DECT</span>
+        <div class="card-body">
+          <table id="handset_table" class="table table-hover table-striped">
+            <tr>
+              <th>IPEI</th>
+              <td>{{ core_user.handset.ipei }}</td>
+            </tr>
+            {% if core_user.handset.model %}
+              <tr>
+                <th>Model</th>
+                <td>{{ core_user.handset.model }}</td>
+              </tr>
+              <tr>
+                <th>Firmware</th>
+                <td>{{ core_user.handset.firmware }}</td>
+              </tr>
+            {% endif %}
+            <tr>
+              <th>Last activity</th>
+              <td>{{ core_user.handset.lastActivity }}</td>
+            </tr>
+          </table>
+          <a href="{% url 'phonebook:handset_deprovision' camp_slug=camp.slug dect_number=object.number %}" class="btn btn-danger"><i class="fa-solid fa-phone-slash"></i> Deprovision handset</a>
+        </div>
+      </div>
+    {% endif %}
+    {% if core_user.ataPorts %}
+      <div class="card mb-1">
+        <span class="h3 card-header">Analog / Digital ports</span>
+        <div class="card-body">
+          <table id="main_table" class="table table-hover table-striped">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Port</th>
+                <th>since</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for port in core_user.ataPorts %}
+                <tr>
+                  <td>{{ port.ataName }}</td>
+                  <td>{{ port.port }}</td>
+                  <td>{{ port.since }}</td>
+                  <td><a href="{% url 'phonebook:ata_deprovision' camp_slug=camp.slug dect_number=object.number ata=port.ata port=port.port %}"class="btn btn-danger"><i class="fa-solid fa-phone-slash"></i> Deprovision</a>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  {% endif %}
+{% endblock %}

@@ -30,6 +30,7 @@ from django.views.generic import CreateView
 from django.views.generic import DeleteView
 from django.views.generic import ListView
 from django.views.generic import UpdateView
+from django.views.generic import DetailView
 from django.views.generic import View
 from jsonview.views import JsonView
 from oauth2_provider.views.generic import ScopedProtectedResourceView
@@ -41,6 +42,8 @@ from .dectutils import DectUtils
 from .forms import DectRegistrationForm
 from .mixins import DectRegistrationViewMixin
 from .models import DectRegistration
+from .models import PocSettings 
+from .oamservice_api import OamServiceApi, Conflict, ApiError
 
 logger = logging.getLogger(f"bornhack.{__name__}")
 dectutil = DectUtils()
@@ -90,6 +93,7 @@ class DectExportJsonView(
                         "activation_code": dect.activation_code,
                         "publish_in_phonebook": dect.publish_in_phonebook,
                         "ipei": ipei,
+                        "fax_support": dect.fax_support,
                     },
                 )
             phonebook.append(entry)
@@ -229,7 +233,7 @@ class DectRegistrationUpdateView(
     """View for updating a dect registration."""
 
     model = DectRegistration
-    fields: ClassVar[list[str]] = ["letters", "description", "publish_in_phonebook"]
+    fields: ClassVar[list[str]] = ["letters", "description", "publish_in_phonebook", "fax_support"]
     template_name = "dectregistration_form.html"
 
     def form_valid(self, form: BaseForm) -> HttpResponsePermanentRedirect | HttpResponseRedirect:
@@ -278,3 +282,109 @@ class DectRegistrationDeleteView(
             "phonebook:dectregistration_list",
             kwargs={"camp_slug": self.camp.slug},
         )
+
+class DectRegistrationDetailView(
+    LoginRequiredMixin,
+    DectRegistrationViewMixin,
+    UserIsObjectOwnerMixin,
+    DetailView,
+):
+    model = DectRegistration
+    template_name = "dectregistration_detail.html"
+
+    def get_context_data(self, **kwargs):
+        settings = dict(PocSettings.objects.filter(camp=self.camp).values_list("setting", "value"))
+        context = super().get_context_data(**kwargs)
+        if 'backend_url' in settings and 'backend_apikey' in settings:
+            oam = OamServiceApi(
+                base_url=settings['backend_url'],
+                api_key=settings['backend_apikey'],
+                verify=settings['backend_verify'] if 'backend_verify' in settings else False,
+                timeout=float(settings['backend_timeout']) if 'backend_timeout' in settings else 0.5,
+            )
+            try:
+                context["core_user"] = oam.user(number=context['object'].number)
+            except ApiError:
+                context["core_user"] = {}
+        else:
+            context["core_user"] = {} 
+        return context
+
+class HandsetDeprovisionView(
+    LoginRequiredMixin,
+    DectRegistrationViewMixin,
+    UserIsObjectOwnerMixin,
+    DetailView,
+):
+    model = DectRegistration
+    template_name = "handset_deprovision.html"
+
+    def post(self, request, **kwargs):
+        settings = dict(PocSettings.objects.filter(camp=self.camp).values_list("setting", "value"))
+        entity = DectRegistration.objects.get(number=self.kwargs['dect_number']) 
+        oam = OamServiceApi(
+            base_url=settings['backend_url'],
+            api_key=settings['backend_apikey'],
+            verify=settings['backend_verify'] if 'backend_verify' in settings else False,
+            timeout=float(settings['backend_timeout']) if 'backend_timeout' in settings else 0.5,
+        )
+        try:
+            oam_return = oam.unprovision_dect(number=entity.number)
+        except ApiError:
+            messages.warning(
+                self.request,
+                f"Your DECT Handset for number {self.get_object().number} has failed to unprovision",
+            )
+            return redirect(reverse(
+                "phonebook:dectregistration_list",
+                kwargs={"camp_slug": self.camp.slug},
+            ))
+            return super().get(request, **kwargs)
+        messages.success(
+            self.request,
+            f"Your DECT Handset for number {self.get_object().number} has been unprovisiond successfully",
+        )
+        return redirect(reverse(
+            "phonebook:dectregistration_list",
+            kwargs={"camp_slug": self.camp.slug},
+        ))
+
+class AtaDeprovisionView(
+    LoginRequiredMixin,
+    DectRegistrationViewMixin,
+    UserIsObjectOwnerMixin,
+    DetailView,
+):
+    model = DectRegistration
+    template_name = "ata_deprovision.html"
+
+    def post(self, request, **kwargs):
+        settings = dict(PocSettings.objects.filter(camp=self.camp).values_list("setting", "value"))
+        entity = DectRegistration.objects.get(number=self.kwargs['dect_number']) 
+        oam = OamServiceApi(
+            base_url=settings['backend_url'],
+            api_key=settings['backend_apikey'],
+            verify=settings['backend_verify'] if 'backend_verify' in settings else False,
+            timeout=float(settings['backend_timeout']) if 'backend_timeout' in settings else 0.5,
+        )
+        try:
+            user = oam.user(number=entity.number)
+            ata = next(filter(lambda x: x['port'] == kwargs['port'] and x['ata'] == kwargs['ata'], user['ataPorts']), None)
+            atareturn = oam.unprovision_ata_port(number=entity.number, ata_id=ata['ata'], port=ata['port'])
+        except ApiError:
+            messages.warning(
+                self.request,
+                f"Your ATA port for number {self.get_object().number} has failed to unprovision",
+            )
+            return redirect(reverse(
+                "phonebook:dectregistration_list",
+                kwargs={"camp_slug": self.camp.slug},
+            ))
+        messages.success(
+            self.request,
+            f"Your ATA port for number {self.get_object().number} has been unprovisiond successfully",
+        )
+        return redirect(reverse(
+            "phonebook:dectregistration_list",
+            kwargs={"camp_slug": self.camp.slug},
+        ))

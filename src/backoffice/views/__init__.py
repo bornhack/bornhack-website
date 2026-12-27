@@ -11,5 +11,6 @@ from .infodesk import *  # noqa: F403
 from .maps import *  # noqa: F403
 from .orga import *  # noqa: F403
 from .permissions import *  # noqa: F403
+from .poc import *  # noqa: F403
 from .pos import *  # noqa: F403
 from .program import *  # noqa: F403

@@ -295,3 +295,11 @@ class ManageTeamPermissionsForm(forms.Form):
                     required=False,
                     disabled=disabled,
                 )
+
+class PocBackendSettingsForm(forms.Form):
+    """The form used in backoffice to mange the phone system backend settings."""
+
+    backend_url = forms.URLField(label="URL of the OAM backend")
+    backend_verify = forms.BooleanField(label="Validate backend SSL certificate", required=False)
+    backend_apikey = forms.CharField(label="Backend API key", widget=forms.PasswordInput(), required=False)
+    backend_timeout = forms.FloatField(label="Timeout for the backend requests")

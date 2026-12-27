@@ -33,7 +33,7 @@ class DectRegistrationForm(forms.ModelForm):
         """Meta info of class."""
 
         model = DectRegistration
-        fields: ClassVar[list[str]] = ["number", "letters", "description", "publish_in_phonebook", "ipei"]
+        fields: ClassVar[list[str]] = ["number", "letters", "description", "publish_in_phonebook", "ipei", "fax_support"]
 
     def clean_ipei(self) -> None | list[int]:
         """Detect IPEI type and convert both IPEI or IPUI to a array of ints."""

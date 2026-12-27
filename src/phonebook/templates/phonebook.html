@@ -27,6 +27,7 @@
           <th>Number</th>
           <th>Letters</th>
           <th>Description</th>
+          <th>Fax</th>
           <th>Created</th>
         </tr>
       </thead>
@@ -36,6 +37,7 @@
             <td>{{ entry.number }}</td>
             <td>{{ entry.letters|default:"N/A" }}</td>
             <td>{{ entry.description|default:"N/A" }}</td>
+            <tD>{{ entry.fax_support|yesno }}</td>
             <td data-order="{{ entry.created|date:"YmdHis" }}">{{ entry.created }}</td>
           </tr>
         {% endfor %}

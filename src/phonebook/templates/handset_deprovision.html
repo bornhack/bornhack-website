@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load qrcode %}
+
+{% block title %}
+  Deprovision handset | {{ block.super }}
+{% endblock %}
+
+{% block content %}
+  <div class="card">
+    <span class="card-header h3">Really deprovision handset for {{ dectregistration.number }}?</span>
+    <div class="card-body">
+      <p class="lead">Are you sure you want to deprovision the handset of DECT number {{ dectregistration.number }}?
+      <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit"><i class="fas fa-phone-slash"></i> Deprovision</button>
+        <a href="{% url 'phonebook:dectregistration_list' camp_slug=camp.slug %}" class="btn btn-primary"><i class="fas fa-undo"></i> Cancel</a>
+      </form>
+    </div>
+  </div>
+{% endblock content %}

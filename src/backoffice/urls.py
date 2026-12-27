@@ -125,6 +125,8 @@ from .views import PendingProposalsView
 from .views import PermissionByGroupView
 from .views import PermissionByPermissionView
 from .views import PermissionByUserView
+from .views import PocBackendSettingsView 
+from .views import PocUserListView
 from .views import PosCreateView
 from .views import PosDeleteView
 from .views import PosDetailView
@@ -234,6 +236,14 @@ urlpatterns = [
                 ),
             ],
         ),
+    ),
+    path("poc/",
+         include(
+             [
+                 path("", PocUserListView.as_view(), name="poc_user_list"),
+                 path("settings/", PocBackendSettingsView.as_view(), name="poc_settings"),
+             ]
+         )
     ),
     path(
         "maps/",
